@@ -1,0 +1,22 @@
+{
+  "name": "@pkuhole/archive-spec",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/validate.mjs",
+    "check:workspace": "node scripts/check-workspace.mjs",
+    "vendor:workspace": "node scripts/vendor-workspace.mjs && node scripts/check-workspace.mjs",
+    "generate:typescript": "quicktype --src spec/v2/schema-v2.json --src-lang schema -S spec/v2/manifest-v2.schema.json -S spec/v2/data-v2.schema.json -S spec/v2/studio-metadata-v1.schema.json -S spec/v2/studio-sources-v1.schema.json --lang typescript --no-date-times --just-types --out generated/typescript/archive-v2.ts && quicktype --src spec/v2/media-index-v1.schema.json --src-lang schema --lang typescript --no-date-times --just-types --out generated/typescript/media-index-v1.ts",
+    "generate:go": "quicktype --src spec/v2/schema-v2.json --src-lang schema -S spec/v2/manifest-v2.schema.json -S spec/v2/data-v2.schema.json -S spec/v2/studio-metadata-v1.schema.json -S spec/v2/studio-sources-v1.schema.json --lang go --no-date-times --package archivev2 --out generated/go/archivev2/archive_v2.go && quicktype --src spec/v2/media-index-v1.schema.json --src-lang schema --lang go --no-date-times --package mediaindexv1 --out generated/go/mediaindexv1/media_index_v1.go && gofmt -w generated/go/archivev2/archive_v2.go generated/go/mediaindexv1/media_index_v1.go",
+    "generate": "npm run generate:typescript && npm run generate:go",
+    "check:generated": "npm run generate && cd generated/go && go test ./...",
+    "release:check": "npm test && npm run check:generated && node scripts/release-check.mjs",
+    "release:workspace": "npm run release:check && npm run check:workspace"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "quicktype": "^25.0.0"
+  }
+}
